@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karaoke Theme Naming</title>
+<style>
+  :root { --bg:#0a001a; --card:#110026; --card2:#170033; --line:#2a1050; --text:#f0e6f5; --dim:#b39cc9; --accent:#e94560; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,Segoe UI,Roboto,sans-serif; padding:16px; }
+  header { max-width:1200px; margin:0 auto 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  h1 { font-size:22px; }
+  h1 small { display:block; color:var(--dim); font-size:13px; font-weight:400; margin-top:4px; }
+  .savebtn { background:linear-gradient(135deg,#e94560,#ff8fa3); color:#fff; border:none; padding:12px 22px; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; }
+  .savebtn:active { transform:scale(.97); }
+  #status { color:#2ecc71; font-size:13px; min-height:18px; }
+  .grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .card img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; cursor:zoom-in; background:#000; }
+  .card .meta { padding:10px 12px 14px; }
+  .card .emoji { font-size:20px; margin-right:6px; }
+  .card .cur { color:var(--dim); font-size:13px; }
+  .card input { width:100%; margin-top:8px; background:#1c0840; color:#fff; border:1px solid #3a1a6e; border-radius:8px; padding:9px 10px; font-size:15px; }
+  .card input:focus { outline:none; border-color:var(--accent); }
+  .footer { max-width:1200px; margin:24px auto; color:var(--dim); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎤 Karaoke Theme Names <small>Type a new name under any wallpaper, then hit Save — I'll wire them into the dropdown.</small></h1>
+  <div style="text-align:right">
+    <div id="status"></div>
+    <button class="savebtn" id="saveBtn">💾 Save Names</button>
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<div class="footer">Tap any wallpaper to view it full size.</div>
+
+<script>
+const THEMES = [
+  ['disco','🪩','Disco'],['neon','💠','Neon'],['retro','📼','Retro'],
+  ['midnight','🌙','Midnight'],['sunset','🌅','Sunset'],['space','🚀','Space']
+];
+const grid = document.getElementById('grid');
+const status = document.getElementById('status');
+let saved = {};
+
+function render() {
+  grid.innerHTML = '';
+  for (const [key, emoji, name] of THEMES) {
+    const val = (saved.names && saved.names[key]) || name;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="/karaoke-thumbs/${key}.jpg" alt="${name}" loading="lazy"
+           onclick="window.open('/karaoke-bg-${key}.png','_blank')">
+      <div class="meta">
+        <span class="emoji">${emoji}</span><span class="cur">${name}</span>
+        <input data-theme="${key}" value="${val.replace(/"/g,'&quot;')}" placeholder="${name}" maxlength="24">
+      </div>`;
+    grid.appendChild(card);
+  }
+}
+
+async function loadSaved() {
+  try {
+    const r = await fetch('/karaoke/theme-names', { cache: 'no-store' });
+    if (r.ok) { saved = await r.json(); }
+  } catch (e) { /* first time — no saved names yet */ }
+  render();
+}
+
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  const names = {};
+  document.querySelectorAll('input[data-theme]').forEach(inp => { names[inp.dataset.theme] = inp.value.trim() || inp.placeholder; });
+  status.textContent = 'Saving…';
+  try {
+    const r = await fetch('/karaoke/theme-names', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ names })
+    });
+    if (r.ok) { saved = { names }; status.textContent = '✅ Saved — send me a note and I\'ll apply them.'; }
+    else status.textContent = '⚠️ Save failed (' + r.status + ')';
+  } catch (e) { status.textContent = '⚠️ Save failed: ' + e.message; }
+});
+
+loadSaved();
+</script>
+</body>
+</html>

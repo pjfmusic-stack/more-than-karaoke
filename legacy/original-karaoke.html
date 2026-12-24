@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TrackToMix Karaoke</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"SF Mono",Consolas,monospace; height:100vh; display:flex; flex-direction:column; overflow:hidden; transition:background .6s ease; background-color:#0a001a; background-size:cover; background-position:center; }
+body[data-theme="disco"] { background-image:url('/karaoke-bg-disco.png?v=1'); --card:#1a0826; --card2:#240d33; --accent:#e94560; --accent2:#ff8fa3; --glow:rgba(233,69,96,.65); --line:#4a1f5e; --text:#f0e6f5; --dim:#b39cc9; --chip:#2a1038; }
+body[data-theme="neon"]  { background-image:url('/karaoke-bg-neon.png?v=1');  --card:#071025; --card2:#0d1a38; --accent:#00e5ff; --accent2:#ff2ec4; --glow:rgba(0,229,255,.6);  --line:#16305e; --text:#e8f4ff; --dim:#8fa8cc; --chip:#0c1a3a; }
+body[data-theme="retro"] { background-image:url('/karaoke-bg-retro.png?v=1'); --card:#170a14; --card2:#241019; --accent:#ffb300; --accent2:#ff5722; --glow:rgba(255,179,0,.55); --line:#4a2030; --text:#fff0e0; --dim:#c99a7a; --chip:#24101a; }
+/* 22 gradient themes — zero-weight, resolution-proof */
+body[data-theme="midnight"] { background-image:url('/karaoke-bg-midnight.png?v=2'); --card:#0d1030; --card2:#141840; --accent:#7f9cf5; --accent2:#c7d2fe; --glow:rgba(127,156,245,.6); --line:#2a3060; --text:#eef2ff; --dim:#a5b4fc; --chip:#14183c; }
+body[data-theme="sunset"] { background-image:url('/karaoke-bg-sunset.png?v=2'); --card:#2a0d1e; --card2:#3a1326; --accent:#ff7a45; --accent2:#ffd166; --glow:rgba(255,122,69,.55); --line:#5a2030; --text:#fff4e8; --dim:#d9a08a; --chip:#381226; }
+body[data-theme="ocean"]  { background-image:url('/karaoke-bg-ocean.png?v=1'); --card:#062334; --card2:#0a2f45; --accent:#22d3ee; --accent2:#67e8f9; --glow:rgba(34,211,238,.55); --line:#124a66; --text:#e0f7ff; --dim:#8fc8d9; --chip:#0a2a3c; }
+body[data-theme="forest"] { background-image:url('/karaoke-bg-forest.png?v=1'); --card:#0a1f14; --card2:#0f2b1b; --accent:#4ade80; --accent2:#86efac; --glow:rgba(74,222,128,.5); --line:#1e4a2e; --text:#eafff0; --dim:#9ecfb0; --chip:#0d2618; }
+body[data-theme="gold"]   { background-image:url('/karaoke-bg-gold.png?v=1'); --card:#221803; --card2:#2e2108; --accent:#fbbf24; --accent2:#fde68a; --glow:rgba(251,191,36,.55); --line:#5a4312; --text:#fff8e0; --dim:#d4b96a; --chip:#2a1e08; }
+body[data-theme="cherry"] { background-image:url('/karaoke-bg-cherry.png?v=1'); --card:#240710; --card2:#320b18; --accent:#f43f5e; --accent2:#fb7185; --glow:rgba(244,63,94,.55); --line:#5a1626; --text:#ffeaf0; --dim:#d99aa8; --chip:#2c0a14; }
+body[data-theme="violet"] { background-image:url('/karaoke-bg-violet.png?v=1'); --card:#1c0826; --card2:#280e36; --accent:#a855f7; --accent2:#d8b4fe; --glow:rgba(168,85,247,.55); --line:#4a2060; --text:#f5ecff; --dim:#c4a8d9; --chip:#240e30; }
+body[data-theme="candy"]  { background-image:url('/karaoke-bg-candy.png?v=1'); --card:#260a2a; --card2:#321038; --accent:#f472b6; --accent2:#a7f3d0; --glow:rgba(244,114,182,.55); --line:#5a2060; --text:#fff0f8; --dim:#d9a8c4; --chip:#2e0e34; }
+body[data-theme="fire"]   { background-image:url('/karaoke-bg-fire.png?v=1'); --card:#220d06; --card2:#301408; --accent:#f97316; --accent2:#fdba74; --glow:rgba(249,115,22,.55); --line:#5a2410; --text:#fff2e8; --dim:#d9a080; --chip:#2c120a; }
+body[data-theme="ice"]    { background-image:url('/karaoke-bg-ice.png?v=1'); --card:#071a2c; --card2:#0b2440; --accent:#38bdf8; --accent2:#bae6fd; --glow:rgba(56,189,248,.55); --line:#1a4a75; --text:#e8f6ff; --dim:#9ec4dd; --chip:#0a2038; }
+body[data-theme="space"]  { background-image:url('/karaoke-bg-space.png?v=2'); --card:#120e2e; --card2:#1a1440; --accent:#818cf8; --accent2:#f0abfc; --glow:rgba(129,140,248,.5); --line:#2e2a5a; --text:#eeeaff; --dim:#a9a3d9; --chip:#181240; }
+body[data-theme="arcade"] { background-image:url('/karaoke-bg-arcade.png?v=1'); --card:#0a0f2a; --card2:#101838; --accent:#22d3ee; --accent2:#f0f; --glow:rgba(34,211,238,.5); --line:#2a3a6b; --text:#e8f6ff; --dim:#a3b8d9; --chip:#0e1634; }
+body[data-theme="jazz"]   { background-image:url('/karaoke-bg-jazz.png?v=1'); --card:#1a130c; --card2:#241a10; --accent:#f59e0b; --accent2:#eab308; --glow:rgba(245,158,11,.45); --line:#4a3a1e; --text:#fff4e0; --dim:#ccb48a; --chip:#221810; }
+body[data-theme="tropical"]{ background-image:url('/karaoke-bg-tropical.png?v=1'); --card:#072420; --card2:#0c302a; --accent:#2dd4bf; --accent2:#fbbf24; --glow:rgba(45,212,191,.5); --line:#1a5045; --text:#e8fff8; --dim:#9ed4c8; --chip:#0a2a24; }
+body[data-theme="cyber"]  { background-image:url('/karaoke-bg-cyber.png?v=1'); --card:#120824; --card2:#1a0e32; --accent:#f0f; --accent2:#00e5ff; --glow:rgba(255,0,255,.45); --line:#3a1a5e; --text:#f5eaff; --dim:#bfa3d9; --chip:#180c2c; }
+body[data-theme="rose"]   { background-image:url('/karaoke-bg-rose.png?v=1'); --card:#240812; --card2:#300d1a; --accent:#fb7185; --accent2:#fda4af; --glow:rgba(251,113,133,.5); --line:#521830; --text:#ffeaf0; --dim:#d99aa8; --chip:#2c0e1a; }
+body[data-theme="royal"]  { background-image:url('/karaoke-bg-royal.png?v=1'); --card:#170a2c; --card2:#1f1038; --accent:#e879f9; --accent2:#fbbf24; --glow:rgba(232,121,249,.5); --line:#4a2060; --text:#f8ecff; --dim:#c9a8d9; --chip:#1d0e34; }
+body[data-theme="mint"]   { background-image:url('/karaoke-bg-mint.png?v=1'); --card:#052016; --card2:#0a2c1e; --accent:#34d399; --accent2:#a7f3d0; --glow:rgba(52,211,153,.5); --line:#145038; --text:#e8fff2; --dim:#9ed4b8; --chip:#082818; }
+body[data-theme="autumn"] { background-image:url('/karaoke-bg-autumn.png?v=1'); --card:#1e1008; --card2:#2a160c; --accent:#fb923c; --accent2:#fbbf24; --glow:rgba(251,146,60,.5); --line:#5a3418; --text:#fff0e4; --dim:#d4b090; --chip:#261408; }
+body[data-theme="mono"]   { background-image:url('/karaoke-bg-mono.png?v=1'); --card:#101010; --card2:#1a1a1a; --accent:#a1a1a1; --accent2:#e5e5e5; --glow:rgba(161,161,161,.4); --line:#3a3a3a; --text:#fafafa; --dim:#a3a3a3; --chip:#181818; }
+body[data-theme="party"]  { background-image:url('/karaoke-bg-party.png?v=1'); --card:#1e0e2e; --card2:#2a1440; --accent:#f0f; --accent2:#00e5ff; --glow:rgba(255,0,255,.5); --line:#4a2a5e; --text:#fff0ff; --dim:#cfaad9; --chip:#261240; }
+
+body::after { content:''; position:fixed; inset:0; background:linear-gradient(var(--veil1,rgba(5,0,15,.55)), var(--veil2,rgba(5,0,15,.78))); z-index:-1; }
+/* gradient themes (everything except the 3 PNG-image themes) get full-strength backgrounds + a lighter veil so they're actually visible */
+/* ALL themes get full-strength backgrounds + a light veil so they're actually visible */
+body[data-theme] { --veil1:rgba(5,0,15,.15); --veil2:rgba(5,0,15,.35); }
+/* PNG-image themes get an even lighter veil so the artwork stays vivid */
+body[data-theme="disco"], body[data-theme="neon"], body[data-theme="retro"] { --veil1:rgba(5,0,15,.15); --veil2:rgba(5,0,15,.35); }
+header { padding:12px 16px 8px; background:var(--card); border-bottom:1px solid var(--line); transition:background .6s; }
+.top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+header h1 { font-size:1.05rem; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; white-space:nowrap; }
+#q { flex:1; background:var(--chip); border:1px solid var(--line); color:var(--text); padding:10px 14px; border-radius:8px; font:inherit; font-size:1rem; min-width:0; }
+#q:focus { outline:none; border-color:var(--accent); }
+#themes { background:var(--chip); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font:inherit; font-size:0.75rem; cursor:pointer; max-width:180px; transition:border-color .6s, background .6s, color .6s; }
+#themes:focus { outline:none; border-color:var(--accent); }
+#themes option { background:var(--card); color:var(--text); }
+.quick { display:flex; gap:8px; margin-top:8px; align-items:center; }
+#demos { display:flex; gap:6px; overflow-x:auto; flex:1; padding-bottom:2px; scrollbar-width:none; }
+#demos::-webkit-scrollbar { display:none; }
+.chip { background:var(--chip); border:1px solid var(--line); color:var(--dim); padding:7px 12px; border-radius:20px; font:inherit; font-size:0.75rem; white-space:nowrap; cursor:pointer; flex-shrink:0; transition:background .4s; }
+.chip:active { background:var(--card2); }
+.chip.busy { opacity:.5; pointer-events:none; }
+.chip.local { border-color:#2a5a3a; color:#4ade80; }
+.chip.yt { border-color:#3a1f1f; color:#f87171; }
+#link { background:var(--chip); border:1px solid var(--line); color:var(--text); padding:7px 12px; border-radius:8px; font:inherit; font-size:0.78rem; width:270px; }
+#link:focus { outline:none; border-color:var(--accent); }
+#goLink { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:7px 14px; font:inherit; font-size:0.78rem; cursor:pointer; white-space:nowrap; }
+#goLink:active { filter:brightness(1.2); }
+#results { flex:1; overflow-y:auto; padding:10px; padding-bottom:86px; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:background .4s; }
+.item:active { background:var(--card2); }
+.item.busy { opacity:.5; pointer-events:none; }
+.item .t { flex:1; min-width:0; }
+.item .t b { display:block; font-size:1rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.item .t span { font-size:0.78rem; color:var(--dim); }
+.badge { font-size:0.65rem; padding:3px 8px; border-radius:20px; white-space:nowrap; }
+.badge.local { background:#1b3a2a; color:#4ade80; }
+.badge.youtube { background:#3a1f1f; color:#f87171; }
+.badge.karaoke { background:#3a1f3a; color:#e879f9; }
+#player { background:var(--card); border-top:1px solid var(--line); padding:10px 16px; display:none; transition:background .6s; }
+#player.on { display:block; }
+#now { font-size:0.88rem; margin-bottom:6px; display:flex; align-items:center; gap:8px; color:var(--text); }
+#now .stat { font-size:0.7rem; color:var(--accent2); }
+.live { display:inline-flex; align-items:center; gap:5px; font-size:0.62rem; color:#4ade80; border:1px solid #2a5a3a; padding:2px 8px; border-radius:20px; background:#1b3a2a; white-space:nowrap; }
+.live .dot { width:7px; height:7px; border-radius:50%; background:#4ade80; animation:pulse 1.2s infinite; }
+.live.buff { color:#fbbf24; border-color:#5a4a1f; background:#2a2410; }
+.live.buff .dot { background:#fbbf24; animation:pulse .5s infinite; }
+.live.err { color:#f87171; border-color:#5a1f1f; background:#2a1010; }
+.live.err .dot { background:#f87171; animation:none; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.2} }
+/* bottom dock: mixer + FX */
+#dock { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line); padding:8px 16px 10px; display:none; z-index:30; transition:background .6s; }
+#dock.on { display:block; }
+.dockrow { display:flex; gap:14px; align-items:center; }
+#lyrics { font-size:1.35rem; text-align:center; min-height:1.6em; display:flex; align-items:center; justify-content:center; color:#fff; text-shadow:0 0 14px var(--glow); padding:6px 0; transition:text-shadow .6s; }
+.row { display:flex; gap:14px; align-items:center; margin-top:4px; }
+#meters { display:flex; gap:6px; align-items:flex-end; height:56px; }
+.meter { width:14px; height:56px; background:var(--chip); border-radius:4px; position:relative; overflow:hidden; border:1px solid var(--line); }
+.meter .fill { position:absolute; bottom:0; left:0; right:0; height:0%; transition:height 60ms linear; }
+.meter .pk { position:absolute; left:0; right:0; height:2px; background:#fff; transition:top 200ms linear; }
+.meter .lbl { position:absolute; bottom:-15px; left:0; right:0; text-align:center; font-size:0.55rem; color:var(--dim); }
+.mlabel { font-size:0.62rem; color:var(--dim); writing-mode:vertical-rl; transform:rotate(180deg); height:56px; display:flex; align-items:center; }
+audio { flex:1; min-width:0; height:34px; }
+.mix { display:flex; gap:16px; align-items:flex-end; margin-left:auto; }
+.ch { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.ch .cn { font-size:0.6rem; color:var(--dim); letter-spacing:.08em; }
+.ch input[type=range] { writing-mode:vertical-lr; direction:rtl; width:44px; height:130px; accent-color:var(--accent); cursor:pointer; }
+.ch button { width:30px; height:26px; font-size:0.62rem; border:none; border-radius:5px; background:var(--chip); color:var(--dim); cursor:pointer; }
+.ch button.on { background:var(--accent); color:#fff; }
+#micbtn { background:#1b3a2a; color:#4ade80; border:1px solid #2a5a3a; border-radius:8px; padding:8px 12px; font:inherit; font-size:0.72rem; cursor:pointer; white-space:nowrap; }
+#micbtn.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+/* waveform scrubber */
+.wavrow { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+#wav { flex:1; height:64px; cursor:pointer; border-radius:8px; background:var(--chip); border:1px solid var(--line); touch-action:none; }
+#wav.loading { cursor:wait; }
+.wavbtn { height:30px; padding:0 9px; border:none; border-radius:6px; background:var(--chip); color:var(--dim); font:inherit; font-size:0.7rem; cursor:pointer; border:1px solid var(--line); }
+.wavbtn:hover { color:var(--text); border-color:var(--accent); }
+#wavtime { font-size:0.7rem; color:var(--dim); min-width:86px; text-align:center; font-variant-numeric:tabular-nums; }
+/* mic recorder */
+.recrow { display:none; align-items:center; gap:10px; margin-top:6px; }
+.recrow.on { display:flex; }
+#recwav { flex:1; height:64px; cursor:pointer; border-radius:8px; background:var(--chip); border:1px solid var(--line); touch-action:none; }
+#recBtn.rec { background:var(--accent); color:#fff; border-color:var(--accent); }
+#nrBtn.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+#rectime { font-size:0.7rem; color:var(--dim); min-width:46px; text-align:center; font-variant-numeric:tabular-nums; }
+#recDl, #recUp { display:none; text-decoration:none; text-align:center; line-height:30px; }
+.transrow { display:flex; gap:8px; align-items:center; margin-top:6px; }
+.transrow .wavbtn { height:40px; font-size:1.05rem; }
+#trPlay { min-width:76px; font-size:1.25rem; }
+#trPrev, #trNext, #trStop { min-width:48px; }
+#trLoop.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+#trPos { font-size:0.7rem; color:var(--dim); min-width:34px; text-align:center; font-variant-numeric:tabular-nums; }
+#vol { flex:1; min-width:70px; max-width:150px; accent-color:var(--accent); }
+#volBtn.on { background:#e74c3c; color:#fff; border-color:#e74c3c; }
+/* FX section */
+#fxbar { position:absolute; bottom:100%; left:0; right:0; background:var(--card); border:1px solid var(--line); border-bottom:none; border-radius:16px 16px 0 0; padding:18px 20px 14px; display:none; box-shadow:0 -10px 36px rgba(0,0,0,.5); transition:background .6s; z-index:35; }
+#fxbar.on { display:block; }
+#fxbtn { width:auto; padding:0 10px; height:34px; }
+.fxrow { display:flex; gap:18px; align-items:flex-end; overflow-x:auto; scrollbar-width:none; }
+.fxrow::-webkit-scrollbar { display:none; }
+#fxbar .fxrow { gap:24px; padding-bottom:4px; }
+#fxbar .ch input[type=range] { width:46px; height:180px; }
+#fxbar .ch .cn { font-size:0.82rem; letter-spacing:.1em; }
+#fxbar .fxgroup .gname { font-size:0.74rem; height:180px; }
+#fxbar .fxsep { height:180px; }
+#fxbar .fxsel { font-size:0.82rem; padding:8px 10px; }
+#fxbar .ch button { width:34px; height:30px; font-size:0.72rem; }
+.fxgroup { display:flex; gap:8px; align-items:flex-end; flex-shrink:0; }
+.fxgroup .gname { font-size:0.58rem; color:var(--accent2); letter-spacing:.12em; writing-mode:vertical-rl; transform:rotate(180deg); height:54px; display:flex; align-items:center; }
+.fxsep { width:1px; height:54px; background:var(--line); flex-shrink:0; }
+.fxsel { background:var(--chip); border:1px solid var(--line); color:var(--text); border-radius:6px; font:inherit; font-size:0.68rem; padding:4px 6px; }
+#atBtn { width:46px; height:46px; font-size:0.8rem; }
+.status { font-size:0.72rem; color:var(--accent2); padding:3px 16px; transition:color .6s; }
+.status.err { color:#f87171; }
+</style>
+</head>
+<body data-theme="disco">
+<!-- TTM-MENU-START -->
+<style>
+  .ttm-menu { display:flex; flex-wrap:wrap; align-items:center; gap:2px 4px;
+    background:#0a001a; border:1px solid #2a1a45; border-radius:8px;
+    padding:6px 10px; margin-bottom:14px; font-family:'SF Mono',Consolas,Menlo,monospace; font-size:11px; }
+  .ttm-menu a { color:#c9b8e8; text-decoration:none; padding:2px 8px; border-radius:5px; letter-spacing:.3px; white-space:nowrap; }
+  .ttm-menu a:hover { background:#170033; color:#fff; }
+  .ttm-menu a.cur { background:rgba(233,69,96,.15); color:#fff; border:1px solid #e94560; }
+  .ttm-menu .g { color:#665580; margin:0 6px; text-transform:uppercase; font-size:9px; letter-spacing:1.5px; }
+  .ttm-menu .brand { color:#e94560; font-weight:bold; letter-spacing:1px; margin-right:4px; }
+  @media(max-width:640px){ .ttm-menu { font-size:10px; } .ttm-menu .g { display:none; } }
+</style>
+<nav class="ttm-menu" id="ttm-menu">
+  <a class="brand" href="https://tracktomix.com/links.html">🎹 TTM</a>
+  <span class="g">Monitor</span>
+  <a href="https://stream.tracktomix.com/oc-status.html">OC Status</a>
+  <a href="https://stream.tracktomix.com/status.html">System</a>
+  <a href="https://stream.tracktomix.com/audio-summary.html">Audio</a>
+  <a href="https://stream.tracktomix.com/audio-dash.html">Audio Dash</a>
+  <a href="https://stream.tracktomix.com/tone-test.html">Tone Test</a>
+  <a href="https://stream.tracktomix.com/vnc-viewer.html">VNC</a>
+  <a href="https://stream.tracktomix.com/vnc-settings.html">VNC Set</a>
+  <span class="g">Control</span>
+  <a href="https://tracktomix.com/console_editor_v2.html">Console</a>
+  <a href="https://tracktomix.com/stems30.html">Stems 30</a>
+  <a href="https://stream.tracktomix.com/ip2.html">Panner</a>
+  <a href="https://stream.tracktomix.com/car-dashboard-v24.html">Car</a>
+  <a href="https://stream.tracktomix.com/karaoke.html">Karaoke</a>
+  <a href="https://stream.tracktomix.com/rollingstudio3.html">Studio</a>
+</nav>
+<script>(function(){try{var p=location.pathname.split('/').pop();var a=document.getElementById('ttm-menu').querySelectorAll('a');for(var i=0;i<a.length;i++){if(a[i].getAttribute('href').split('/').pop()===p){a[i].classList.add('cur');break;}}}catch(e){}})();</script>
+<!-- TTM-MENU-END -->
+
+<header>
+  <div class="top">
+    <h1>🎤 TrackToMix Karaoke</h1>
+    <input id="q" placeholder="search songs…" autocomplete="off">
+    <select id="themes" title="theme"></select>
+  </div>
+  <div class="quick">
+    <div id="demos"></div>
+    <input id="link" placeholder="paste a YouTube link…" autocomplete="off">
+    <button id="goLink">▶</button>
+  </div>
+</header>
+<div id="results"></div>
+<div class="status" id="status">demo chips below — tap to play · paste a YouTube link on the right</div>
+<div id="player">
+  <div id="now"><span class="live buff" id="liveBadge"><span class="dot"></span>STREAM</span><span id="ntitle"></span><span class="stat" id="nstat"></span></div>
+  <div id="lyrics">♪</div>
+  <div class="row">
+    <div id="meters"><div class="mlabel">L/R</div></div>
+    <audio id="a" controls crossorigin="anonymous"></audio>
+  </div>
+</div>
+<div id="dock">
+  <div class="recrow" id="recrow">
+    <canvas id="recwav"></canvas>
+    <span id="rectime">0:00</span>
+    <button class="wavbtn" id="nrBtn" title="noise reduction on / off">🧹</button>
+    <button class="wavbtn" id="recBtn">● REC</button>
+    <button class="wavbtn" id="recPlay" style="display:none">▶ PLAY</button>
+    <a class="wavbtn" id="recDl" href="#">⬇ SAVE</a>
+    <a class="wavbtn" id="recUp" href="#" target="_blank" rel="noopener" title="server copy">↗</a>
+  </div>
+  <div class="wavrow" id="wavrow">
+    <button class="wavbtn" id="rw10" title="back 10s">−10</button>
+    <canvas id="wav"></canvas>
+    <button class="wavbtn" id="ff10" title="forward 10s">+10</button>
+    <span id="wavtime">0:00 / 0:00</span>
+  </div>
+  <div class="transrow">
+    <button class="wavbtn" id="trPrev" title="previous song">⏮</button>
+    <button class="wavbtn" id="trPlay" title="play / pause">⏯</button>
+    <button class="wavbtn" id="trNext" title="next song">⏭</button>
+    <button class="wavbtn" id="trStop" title="stop">⏹</button>
+    <button class="wavbtn" id="trLoop" title="loop this song">🔁</button>
+    <button class="wavbtn" id="volBtn" title="mute / unmute">🔊</button>
+    <input type="range" id="vol" min="0" max="100" value="80" title="volume">
+    <span id="trPos"></span>
+  </div>
+  <div class="dockrow">
+    <div class="mix">
+      <div class="ch"><span class="cn">MASTER</span><input type="range" id="fMaster" min="0" max="100" value="80"><button id="mMaster" class="on">M</button></div>
+      <div class="ch"><span class="cn">MUSIC</span><input type="range" id="fMusic" min="0" max="100" value="85"><button id="mMusic" class="on">M</button></div>
+      <div class="ch"><span class="cn">MIC</span><input type="range" id="fMic" min="0" max="100" value="70"><button id="mMic" class="on">M</button></div>
+      <button id="micbtn">🎤 MIC OFF</button>
+      <button id="fxbtn" class="ch on" style="background:var(--chip);color:var(--accent2);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.82rem;height:46px;padding:0 16px;">FX</button>
+    </div>
+  </div>
+  <div id="fxbar">
+  <div class="fxrow">
+    <div class="fxgroup"><span class="gname">EQ</span>
+      <div class="ch"><span class="cn">LOW</span><input type="range" id="eqLow" min="-12" max="12" value="0"></div>
+      <div class="ch"><span class="cn">MID</span><input type="range" id="eqMid" min="-12" max="12" value="0"></div>
+      <div class="ch"><span class="cn">HIGH</span><input type="range" id="eqHigh" min="-12" max="12" value="0"></div>
+    </div>
+    <div class="fxsep"></div>
+    <div class="fxgroup"><span class="gname">COMP</span>
+      <div class="ch"><span class="cn">THR</span><input type="range" id="compTh" min="-40" max="0" value="-18"></div>
+      <div class="ch"><span class="cn">RATIO</span><input type="range" id="compRt" min="1" max="12" value="3"></div>
+    </div>
+    <div class="fxsep"></div>
+    <div class="fxgroup"><span class="gname">REVERB</span>
+      <div class="ch"><span class="cn">SIZE</span><input type="range" id="revSize" min="0" max="100" value="50"></div>
+      <div class="ch"><span class="cn">DECAY</span><input type="range" id="revDecay" min="0" max="100" value="55"></div>
+      <div class="ch"><span class="cn">DAMP</span><input type="range" id="revDamp" min="0" max="100" value="50"></div>
+      <div class="ch"><span class="cn">PRE</span><input type="range" id="revPre" min="0" max="100" value="20"></div>
+      <div class="ch"><span class="cn">MIX</span><input type="range" id="revMix" min="0" max="100" value="25"></div>
+    </div>
+    <div class="fxsep"></div>
+    <div class="fxgroup"><span class="gname">DELAY</span>
+      <div class="ch"><span class="cn">TIME</span><input type="range" id="dlTime" min="50" max="600" value="280"></div>
+      <div class="ch"><span class="cn">FB</span><input type="range" id="dlFb" min="0" max="90" value="35"></div>
+      <div class="ch"><span class="cn">MIX</span><input type="range" id="dlMix" min="0" max="100" value="20"></div>
+    </div>
+    <div class="fxsep"></div>
+    <div class="fxgroup"><span class="gname">AUTOTUNE</span>
+      <button id="atBtn" class="ch on" style="background:#3a1f3a;color:#e879f9;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:0.66rem;cursor:pointer;">AT</button>
+      <select id="atKey" class="fxsel"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
+      <select id="atScale" class="fxsel"><option value="chromatic">CHROM</option><option value="major">MAJOR</option><option value="minor">MINOR</option></select>
+      <div class="ch"><span class="cn">AMOUNT</span><input type="range" id="atAmt" min="0" max="100" value="80"></div>
+    </div>
+  </div>
+</div>
+<script>
+const API = '/karaoke';
+const $ = id => document.getElementById(id);
+const q = $('q'), res = $('results'), st = $('status'), ply = $('player'),
+      ntitle = $('ntitle'), nstat = $('nstat'), ly = $('lyrics'), audio = $('a'),
+      dock = $('dock'), liveBadge = $('liveBadge');
+let lrc = [], lrcTimer = null, curProvider = null;
+
+/* live badge states */
+function liveState(s) {
+  liveBadge.className = 'live' + (s === 'on' ? '' : ' ' + s);
+  const dot = liveBadge.querySelector('.dot');
+  if (s === 'on') dot.style.animation = 'pulse 1.2s infinite';
+  else if (s === 'buff') dot.style.animation = 'pulse .5s infinite';
+  else dot.style.animation = 'none';
+}
+
+/* ── theme system ── */
+const THEMES = ['disco','neon','retro','midnight','sunset','space'];
+const THEME_LABELS = { disco:['🪩','Disco'], neon:['💠','Neon'], retro:['📼','Retro'], midnight:['🌙','Midnight'], sunset:['🌅','Sunset'], space:['🚀','Space'] };
+function buildThemeChips() {
+  const sel = $('themes');
+  const auto = document.createElement('option');
+  auto.value = 'auto'; auto.textContent = '✨ AUTO';
+  sel.appendChild(auto);
+  for (const k of THEMES) {
+    const o = document.createElement('option');
+    o.value = k;
+    o.textContent = THEME_LABELS[k][0] + ' ' + THEME_LABELS[k][1];
+    sel.appendChild(o);
+  }
+}
+let themeMode = localStorage.getItem('karaoke-theme') || 'auto';
+// cycle forward on each reload so the page never boots to the same theme twice
+let songCount = +localStorage.getItem('karaoke-cycle') || 0;
+if (themeMode === 'auto') { songCount = (songCount + 1) % THEMES.length; localStorage.setItem('karaoke-cycle', songCount); }
+function applyTheme(t) {
+  document.body.dataset.theme = t;
+  $('themes').value = themeMode;
+}
+function pickTheme() { return themeMode !== 'auto' ? themeMode : THEMES[songCount % THEMES.length]; }
+$('themes').onchange = () => {
+  themeMode = $('themes').value;
+  localStorage.setItem('karaoke-theme', themeMode);
+  applyTheme(themeMode === 'auto' ? THEMES[songCount % THEMES.length] : themeMode);
+};
+buildThemeChips();
+applyTheme(pickTheme());
+
+/* ── FX panel toggle ── */
+$('fxbtn').onclick = () => $('fxbar').classList.toggle('on');
+
+const YT_DEMOS = [
+  { label: 'Sweet Caroline', q: 'sweet caroline karaoke' },
+  { label: "Don't Stop Believin'", q: "don't stop believin' karaoke" },
+  { label: 'Country Roads', q: 'take me home country roads karaoke' },
+  { label: 'Bohemian Rhapsody', q: 'bohemian rhapsody karaoke' },
+];
+
+async function buildDemos() {
+  const demos = $('demos');
+  try {
+    const r = await (await fetch(`${API}/catalog`)).json();
+    r.catalog.filter(c => c.karaoke === true).forEach(c => {
+      const chip = document.createElement('div');
+      chip.className = 'chip local';
+      chip.textContent = '🎤 ' + c.title;
+      const it = { provider: 'local', id: c.id, title: c.title, artist: c.artist, karaoke: true,
+        audioUrl: `${API}/stream/local/${c.id}`, lyricsUrl: `${API}/lrc?preset=${c.id}&artist=${encodeURIComponent(c.artist)}&title=${encodeURIComponent(c.title)}` };
+      chip._it = it;
+      chip.onclick = () => play(it, chip);
+      demos.appendChild(chip);
+    });
+  } catch (e) {}
+  YT_DEMOS.forEach(d => {
+    const chip = document.createElement('div');
+    chip.className = 'chip yt';
+    chip.textContent = '▶ ' + d.label;
+    chip.onclick = async () => {
+      chip.classList.add('busy'); st.className = 'status'; st.textContent = 'searching ' + d.label + '…';
+      try {
+        const r = await (await fetch(`${API}/search?q=${encodeURIComponent(d.q)}&providers=youtube`)).json();
+        const hit = r.results[0];
+        if (hit) { st.textContent = 'loading from YouTube…'; chip._it = hit; play(hit, chip); }
+        else { chip.classList.remove('busy'); st.className = 'status err'; st.textContent = 'no YouTube hit'; }
+      } catch (e) { chip.classList.remove('busy'); st.className = 'status err'; st.textContent = 'search failed'; }
+    };
+    demos.appendChild(chip);
+  });
+}
+
+function ytIdFrom(url) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+  return m ? m[1] : null;
+}
+$('goLink').onclick = () => {
+  const v = $('link').value.trim();
+  if (!v) return;
+  const id = ytIdFrom(v);
+  if (!id) { st.className = 'status err'; st.textContent = 'not a YouTube link'; return; }
+  st.className = 'status'; st.textContent = 'loading from YouTube…';
+  play({ provider: 'youtube', id, title: v, artist: 'YouTube link', karaoke: false,
+    audioUrl: `${API}/stream/youtube/${id}`,
+    lyricsUrl: `${API}/lrc?title=${encodeURIComponent(v)}` });
+};
+$('link').addEventListener('keydown', e => { if (e.key === 'Enter') $('goLink').click(); });
+
+/* ── WebAudio: meters + mixer + FX ── */
+let ctx = null, mediaSrc = null, masterGain, musicGain, micDry, micSrc = null, micStream = null;
+let atNode = null, eqLow, eqMid, eqHigh, comp, reverbSend, convolver, revPre, revDamp, delaySend, delayNode, delayFb, delayOut;
+let analysers = [], meterEls = [], peaks = [];
+
+function makeIR(ctx, seconds, decay) {
+  const rate = ctx.sampleRate, len = Math.floor(rate * seconds);
+  const buf = ctx.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  return buf;
+}
+
+async function initAudio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  mediaSrc = ctx.createMediaElementSource(audio);
+  musicGain = ctx.createGain(); musicGain.gain.value = 0.85;
+  masterGain = ctx.createGain(); masterGain.gain.value = 0.8;
+  const splitter = ctx.createChannelSplitter(2);
+  mediaSrc.connect(musicGain); musicGain.connect(masterGain); masterGain.connect(splitter);
+  splitter.connect(ctx.destination);
+  for (let i = 0; i < 2; i++) {
+    const an = ctx.createAnalyser(); an.fftSize = 256;
+    splitter.connect(an, i);
+    analysers.push(an);
+  }
+  /* mic FX chain: mic → autotune → EQ → comp → dry + sends */
+  try { await ctx.audioWorklet.addModule('/fx-worklet.js'); } catch (e) { console.log('worklet load failed', e); }
+  atNode = new AudioWorkletNode(ctx, 'pitch-corrector', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
+  eqLow = ctx.createBiquadFilter(); eqLow.type = 'lowshelf'; eqLow.frequency.value = 250; eqLow.gain.value = 0;
+  eqMid = ctx.createBiquadFilter(); eqMid.type = 'peaking'; eqMid.frequency.value = 1200; eqMid.Q.value = 0.8; eqMid.gain.value = 0;
+  eqHigh = ctx.createBiquadFilter(); eqHigh.type = 'highshelf'; eqHigh.frequency.value = 4500; eqHigh.gain.value = 0;
+  comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.knee.value = 12; comp.attack.value = 0.004; comp.release.value = 0.12;
+  micDry = ctx.createGain(); micDry.gain.value = 0.7;
+  atNode.connect(eqLow); eqLow.connect(eqMid); eqMid.connect(eqHigh); eqHigh.connect(comp);
+  comp.connect(micDry); micDry.connect(masterGain);
+  /* reverb send — post-fader so mute/fader kill the wet path too */
+  let revSize = 2.5, revDecay = 3.2;
+  convolver = ctx.createConvolver(); convolver.buffer = makeIR(ctx, revSize, revDecay);
+  reverbSend = ctx.createGain(); reverbSend.gain.value = 0.25 * 0.8;
+  revPre = ctx.createDelay(0.1); revPre.delayTime.value = 0.02;
+  revDamp = ctx.createBiquadFilter(); revDamp.type = 'lowpass'; revDamp.frequency.value = 9000;
+  micDry.connect(reverbSend); reverbSend.connect(revPre); revPre.connect(convolver);
+  convolver.connect(revDamp); revDamp.connect(masterGain);
+  /* delay send — post-fader too */
+  delayNode = ctx.createDelay(1); delayNode.delayTime.value = 0.28;
+  delayFb = ctx.createGain(); delayFb.gain.value = 0.35;
+  delaySend = ctx.createGain(); delaySend.gain.value = 0.2;
+  micDry.connect(delaySend); delaySend.connect(delayNode);
+  delayNode.connect(delayFb); delayFb.connect(delayNode);
+  delayNode.connect(masterGain);
+
+  /* FX control wiring */
+  $('eqLow').oninput = e => eqLow.gain.value = +e.target.value;
+  $('eqMid').oninput = e => eqMid.gain.value = +e.target.value;
+  $('eqHigh').oninput = e => eqHigh.gain.value = +e.target.value;
+  $('compTh').oninput = e => comp.threshold.value = +e.target.value;
+  $('compRt').oninput = e => comp.ratio.value = +e.target.value;
+  const rebuildIR = () => { if (convolver) convolver.buffer = makeIR(ctx, revSize, revDecay); };
+  $('revSize').oninput = e => { revSize = 0.6 + e.target.value / 100 * 3.9; rebuildIR(); };
+  $('revDecay').oninput = e => { revDecay = 1 + e.target.value / 100 * 4; rebuildIR(); };
+  $('revDamp').oninput = e => revDamp.frequency.value = 2000 + e.target.value / 100 * 14000;
+  $('revPre').oninput = e => revPre.delayTime.value = e.target.value / 1000;
+  $('revMix').oninput = e => reverbSend.gain.value = e.target.value / 100 * 0.8;
+  $('dlTime').oninput = e => delayNode.delayTime.value = e.target.value / 1000;
+  $('dlFb').oninput = e => delayFb.gain.value = e.target.value / 100 * 0.9;
+  $('dlMix').oninput = e => delaySend.gain.value = e.target.value / 100;
+  const at = { on: true };
+  $('atBtn').onclick = () => { at.on = !at.on; $('atBtn').style.background = at.on ? '#3a1f3a' : 'var(--chip)'; $('atBtn').style.color = at.on ? '#e879f9' : 'var(--dim)'; if (atNode) atNode.port.postMessage({ bypass: !at.on }); };
+  $('atKey').onchange = e => atNode.port.postMessage({ key: +e.target.value });
+  $('atScale').onchange = e => atNode.port.postMessage({ scale: e.target.value });
+  $('atAmt').oninput = e => atNode.port.postMessage({ amount: e.target.value / 100 });
+
+  /* meters UI */
+  const mdiv = $('meters');
+  for (let i = 0; i < 2; i++) {
+    const m = document.createElement('div'); m.className = 'meter';
+    m.innerHTML = `<div class="fill"></div><div class="pk"></div><div class="lbl">${i===0?'L':'R'}</div>`;
+    mdiv.appendChild(m);
+    meterEls.push({ fill: m.querySelector('.fill'), pk: m.querySelector('.pk') });
+    peaks.push(0);
+  }
+  requestAnimationFrame(drawMeters);
+  $('fMaster').oninput = e => { masterGain.gain.value = e.target.value / 100; syncVol(); };
+  $('fMusic').oninput = e => musicGain.gain.value = e.target.value / 100;
+  $('mMaster').onclick = e => { const on = e.target.classList.toggle('on'); masterGain.gain.value = on ? $('fMaster').value/100 : 0; syncVol(); };
+  $('mMusic').onclick = e => { const on = e.target.classList.toggle('on'); musicGain.gain.value = on ? $('fMusic').value/100 : 0; };
+  $('fMic').oninput = e => { micDry.gain.value = $('mMic').classList.contains('on') ? e.target.value / 100 : 0; };
+  $('mMic').onclick = e => { const on = e.target.classList.toggle('on'); micDry.gain.value = on ? $('fMic').value/100 : 0; };
+}
+
+function drawMeters() {
+  analysers.forEach((an, i) => {
+    const buf = new Uint8Array(an.fftSize);
+    an.getByteTimeDomainData(buf);
+    let peak = 0;
+    for (let j = 0; j < buf.length; j++) peak = Math.max(peak, Math.abs(buf[j] - 128) / 128);
+    const db = peak * peak;
+    const h = Math.min(100, db * 140);
+    const el = meterEls[i];
+    el.fill.style.height = h + '%';
+    el.fill.style.background = h > 85 ? '#e94560' : h > 55 ? '#f39c12' : '#2ecc71';
+    peaks[i] = Math.max(peaks[i] - 0.012, h);
+    el.pk.style.top = (56 - peaks[i] / 100 * 56 - 1) + 'px';
+  });
+  requestAnimationFrame(drawMeters);
+}
+
+$('micbtn').onclick = async () => {
+  const btn = $('micbtn');
+  if (micSrc) {
+    if (recState) stopRec();
+    $('recrow').classList.remove('on');
+    if (recAudio) { recAudio.pause(); recAudio = null; }
+    micSrc.disconnect(); micStream.getTracks().forEach(t => t.stop());
+    micSrc = null; micStream = null;
+    btn.textContent = '🎤 MIC OFF'; btn.classList.remove('on');
+    return;
+  }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints() });
+    await initAudio();
+    micSrc = ctx.createMediaStreamSource(micStream);
+    micSrc.connect(atNode);
+    btn.textContent = '🎤 MIC ON'; btn.classList.add('on');
+    $('recrow').classList.add('on'); drawRecStatic(0);
+    st.textContent = 'mic live → FX chain: autotune · EQ · comp · reverb · delay · NR ' + (nrOn ? 'on' : 'off');
+  } catch (e) { st.className = 'status err'; st.textContent = 'mic denied: ' + e.message; }
+};
+
+q.addEventListener('input', () => {
+  const v = q.value.trim();
+  if (v.length < 2) return;
+  clearTimeout(q._t);
+  q._t = setTimeout(async () => {
+    st.className = 'status'; st.textContent = 'searching…';
+    try {
+      const r = await (await fetch(`${API}/search?q=${encodeURIComponent(v)}`)).json();
+      lastResults = r.results;
+      res.style.display = 'block';
+      res.innerHTML = '';
+      r.results.forEach(it => {
+        const d = document.createElement('div');
+        d.className = 'item';
+        d.innerHTML = `<div class="t"><b>${it.title}</b><span>${it.artist||''}${it.duration?' · '+Math.round(it.duration/60)+':'+String(it.duration%60).padStart(2,'0'):''}</span></div>
+          <span class="badge ${it.provider}">${it.provider}</span>
+          ${it.karaoke===true?'<span class="badge karaoke">karaoke</span>':''}`;
+        d.onclick = () => play(it, d);
+        res.appendChild(d);
+      });
+      st.textContent = r.results.length + ' results';
+    } catch (e) { res.style.display = 'none'; st.className = 'status err'; st.textContent = 'search error: ' + e.message; }
+  }, 350);
+});
+
+async function play(it, itemEl, plIdx) {
+  res.style.display = 'none';
+  if (plIdx !== undefined) pi = plIdx;
+  else if (itemEl && itemEl.classList.contains('item')) { pl = lastResults.slice(); pi = Math.max(0, pl.indexOf(it)); }
+  else if (itemEl && itemEl.classList.contains('chip')) { pl = [...$('demos').children].map(c => c._it).filter(Boolean); pi = Math.max(0, pl.indexOf(it)); }
+  else { pl = [it]; pi = 0; }
+  updPos();
+  await initAudio();
+  if (ctx.state === 'suspended') ctx.resume();
+  songCount++;
+  localStorage.setItem('karaoke-cycle', songCount);
+  if (themeMode === 'auto') applyTheme(THEMES[songCount % THEMES.length]);
+  ply.classList.add('on');
+  dock.classList.add('on');
+  liveState('buff');
+  curProvider = it.provider;
+  ntitle.textContent = '▶ ' + it.title + ' — ' + (it.artist || '');
+  nstat.textContent = it.provider + (it.karaoke === true ? ' · true karaoke mix' : '') + (themeMode === 'auto' ? ' · 🎨 ' + THEMES[songCount % THEMES.length] : '');
+  lrc = []; ly.textContent = '♪';
+  if (itemEl) itemEl.classList.add('busy');
+  st.className = 'status';
+  st.textContent = it.provider === 'youtube' ? 'loading from YouTube…' : 'loading…';
+  audio.src = it.audioUrl;
+  loadWaveform(it.audioUrl);
+  audio.play().catch(() => {});
+  const done = () => { if (itemEl) itemEl.classList.remove('busy'); st.textContent = ''; };
+  audio.oncanplay = () => { done(); liveState('on'); };
+  audio.onerror = () => { done(); liveState('err'); st.className = 'status err'; st.textContent = curProvider === 'youtube'
+    ? 'YouTube blocked this one (bot check) — try a stem chip or another song'
+    : 'playback error — try another track'; };
+  loadLyrics(it);
+}
+
+async function loadLyrics(it) {
+  try {
+    const r = await (await fetch(it.lyricsUrl)).json();
+    if (r.synced && r.lrc) {
+      lrc = r.lrc.split('\n').map(l => {
+        const m = l.match(/\[(\d+):(\d+[.]\d+)\](.*)/);
+        return m ? { t: (+m[1] * 60 + +m[2]), txt: m[3].trim() } : null;
+      }).filter(Boolean);
+      if (!lrc.length) ly.textContent = 'no synced lines';
+    } else ly.textContent = 'no synced lyrics';
+  } catch (e) { ly.textContent = 'no lyrics'; }
+  clearInterval(lrcTimer);
+  lrcTimer = setInterval(() => {
+    const t = audio.currentTime;
+    let cur = '';
+    for (const l of lrc) if (l.t <= t + 0.15) cur = l.txt;
+    ly.textContent = cur || '♪';
+  }, 100);
+}
+
+/* ── waveform scrubber: decode → peaks → canvas → seek ── */
+const WAV_BUCKETS = 900;
+let wavPeaks = null, wavDur = 0;
+let pl = [], pi = -1, lastResults = [];
+const updPos = () => { const t = $('trPos'); if (t) t.textContent = pl.length > 1 ? (pi + 1) + '/' + pl.length : ''; };
+const wavCanvas = $('wav'), wavCtx = wavCanvas ? wavCanvas.getContext('2d') : null;
+const fmtT = s => { if (!isFinite(s) || s < 0) return '0:00'; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+
+async function loadWaveform(url) {
+  wavPeaks = null; wavDur = 0;
+  const wr = $('wavrow'); if (wr) wr.classList.add('loading');
+  drawWaveform(0);
+  try {
+    const buf = await (await fetch(url)).arrayBuffer();
+    const ab = await ctx.decodeAudioData(buf);
+    const chs = []; for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) chs.push(ab.getChannelData(c));
+    const n = ab.length, bs = Math.max(1, Math.floor(n / WAV_BUCKETS));
+    const mn = new Float32Array(WAV_BUCKETS), mx = new Float32Array(WAV_BUCKETS);
+    for (let b = 0; b < WAV_BUCKETS; b++) {
+      let lo = 1, hi = -1;
+      const start = b * bs, end = Math.min(n, start + bs);
+      for (let i = start; i < end; i++) for (const ch of chs) { const v = ch[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      mn[b] = lo; mx[b] = hi;
+    }
+    wavPeaks = { mn, mx }; wavDur = ab.duration;
+  } catch (e) { console.log('waveform failed:', e.message); }
+  const w2 = $('wavrow'); if (w2) w2.classList.remove('loading');
+  drawWaveform(audio.duration ? audio.currentTime / audio.duration : 0);
+}
+
+function drawWaveform(progress) {
+  if (!wavCanvas || !wavCtx) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = wavCanvas.clientWidth, H = wavCanvas.clientHeight;
+  if (W < 4) return;
+  if (wavCanvas.width !== Math.round(W * dpr) || wavCanvas.height !== Math.round(H * dpr)) { wavCanvas.width = Math.round(W * dpr); wavCanvas.height = Math.round(H * dpr); }
+  const c = wavCtx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const cs = getComputedStyle(document.body);
+  const accent = cs.getPropertyValue('--accent').trim() || '#e94560';
+  const dim = cs.getPropertyValue('--dim').trim() || '#b39cc9';
+  const mid = H / 2;
+  if (!wavPeaks) {
+    c.strokeStyle = dim + '55'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, mid); c.lineTo(W, mid); c.stroke();
+    c.fillStyle = dim; c.font = '11px sans-serif'; c.textAlign = 'center'; c.fillText('loading waveform…', W / 2, mid - 10);
+    return;
+  }
+  const played = Math.max(0, Math.min(1, progress || 0));
+  const amp = H * 0.82, bw = W / WAV_BUCKETS;
+  for (let b = 0; b < WAV_BUCKETS; b++) {
+    const lo = Math.max(-1, Math.min(1, wavPeaks.mn[b])), hi = Math.max(-1, Math.min(1, wavPeaks.mx[b]));
+    const bh = Math.max(1.5, (hi - lo) * amp);
+    const x = b * bw + 0.5;
+    c.fillStyle = (b / WAV_BUCKETS <= played) ? accent : (dim + '88');
+    c.fillRect(x, mid - bh / 2, Math.max(0.6, bw - 1), bh);
+  }
+  c.fillStyle = '#ffffff'; c.fillRect(played * W - 1, 2, 2, H - 4);
+}
+
+let seeking = false;
+function seekFromEvent(ev) {
+  if (!audio || !isFinite(audio.duration)) return;
+  const r = wavCanvas.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+  audio.currentTime = ratio * audio.duration;
+  drawWaveform(ratio);
+}
+if (wavCanvas) {
+  wavCanvas.addEventListener('pointerdown', ev => { seeking = true; wavCanvas.setPointerCapture(ev.pointerId); seekFromEvent(ev); });
+  wavCanvas.addEventListener('pointermove', ev => { if (seeking) seekFromEvent(ev); });
+  wavCanvas.addEventListener('pointerup', () => { seeking = false; });
+  wavCanvas.addEventListener('pointercancel', () => { seeking = false; });
+}
+audio.addEventListener('timeupdate', () => {
+  const tm = $('wavtime'); if (tm) tm.textContent = fmtT(audio.currentTime) + ' / ' + fmtT(audio.duration);
+  drawWaveform(audio.duration ? audio.currentTime / audio.duration : 0);
+});
+audio.addEventListener('loadedmetadata', () => { const tm = $('wavtime'); if (tm) tm.textContent = '0:00 / ' + fmtT(audio.duration); });
+$('rw10').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+$('ff10').addEventListener('click', () => { if (isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
+window.addEventListener('resize', () => drawWaveform(audio.duration ? audio.currentTime / audio.duration : 0));
+
+/* ── mic recorder: compressed (MediaRecorder) + waveform ── */
+let nrOn = true;
+const micConstraints = () => nrOn
+  ? { noiseSuppression: true, echoCancellation: true, autoGainControl: true }
+  : { noiseSuppression: false, echoCancellation: false, autoGainControl: false };
+let recState = null, recBlob = null, recUrl = null, recDur = 0, recPeaks = null;
+let recAnalyser = null, recTap = null, recRafId = 0, recTimer = 0, recAudio = null;
+const recCanvas = $('recwav'), recCtx2 = recCanvas ? recCanvas.getContext('2d') : null;
+const recMime = () => ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+const recExt = m => m.includes('mp4') ? 'm4a' : 'webm';
+
+function computePeaks(ab, buckets) {
+  const chs = []; for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) chs.push(ab.getChannelData(c));
+  const n = ab.length, bs = Math.max(1, Math.floor(n / buckets));
+  const mn = new Float32Array(buckets), mx = new Float32Array(buckets);
+  for (let b = 0; b < buckets; b++) {
+    let lo = 1, hi = -1;
+    const start = b * bs, end = Math.min(n, start + bs);
+    for (let i = start; i < end; i++) for (const ch of chs) { const v = ch[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    mn[b] = lo; mx[b] = hi;
+  }
+  return { mn, mx };
+}
+
+function startRec() {
+  if (!micStream) { st.textContent = 'turn the mic on first'; return; }
+  const mime = recMime();
+  const mr = new MediaRecorder(micStream, mime ? { mimeType: mime } : undefined);
+  const chunks = [];
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = () => finishRec(mr, chunks);
+  mr.start(250);
+  recState = { mr, start: performance.now() };
+  try {
+    recAnalyser = ctx.createAnalyser(); recAnalyser.fftSize = 1024;
+    atNode.connect(recAnalyser);
+    recTap = atNode;
+  } catch (e) { console.log('rec analyser tap failed:', e.message); recTap = null; recAnalyser = null; }
+  $('recBtn').textContent = '■ STOP'; $('recBtn').classList.add('rec');
+  $('recrow').classList.add('on');
+  $('recDl').style.display = 'none'; $('recPlay').style.display = 'none';
+  recTimer = setInterval(() => { const t = $('rectime'); if (t && recState) t.textContent = fmtT((performance.now() - recState.start) / 1000); }, 250);
+  recRafId = requestAnimationFrame(drawRecLive);
+}
+
+function drawRecLive() {
+  if (!recCanvas || !recCtx2) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = recCanvas.clientWidth, H = recCanvas.clientHeight;
+  if (W < 4) return;
+  if (recCanvas.width !== Math.round(W * dpr) || recCanvas.height !== Math.round(H * dpr)) { recCanvas.width = Math.round(W * dpr); recCanvas.height = Math.round(H * dpr); }
+  const c = recCtx2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const cs = getComputedStyle(document.body);
+  const accent = cs.getPropertyValue('--accent').trim() || '#e94560';
+  const dim = cs.getPropertyValue('--dim').trim() || '#b39cc9';
+  if (!recAnalyser) {
+    c.strokeStyle = dim + '55'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
+  } else {
+    const buf = new Uint8Array(recAnalyser.fftSize);
+    recAnalyser.getByteTimeDomainData(buf);
+    c.strokeStyle = accent; c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i < buf.length; i++) {
+      const x = (i / (buf.length - 1)) * W;
+      const y = H / 2 + ((buf[i] - 128) / 128) * (H * 0.42);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+  }
+  if (recState) recRafId = requestAnimationFrame(drawRecLive);
+}
+
+function stopRec() {
+  if (!recState) return;
+  clearInterval(recTimer); cancelAnimationFrame(recRafId);
+  recState.mr.stop();
+}
+
+async function finishRec(mr, chunks) {
+  recDur = (performance.now() - recState.start) / 1000;
+  recState = null;
+  if (recAnalyser) { try { recAnalyser.disconnect(); } catch (e) {} recAnalyser = null; }
+  recTap = null;
+  const mime = mr.mimeType || 'audio/webm';
+  recBlob = new Blob(chunks, { type: mime });
+  if (recUrl) URL.revokeObjectURL(recUrl);
+  recUrl = URL.createObjectURL(recBlob);
+  const dl = $('recDl'); dl.href = recUrl; dl.download = 'ttm-mic-rec.' + recExt(mime); dl.style.display = 'inline-block';
+  $('recPlay').style.display = 'inline-block'; $('recPlay').textContent = '▶ PLAY';
+  $('recBtn').textContent = '● REC'; $('recBtn').classList.remove('rec');
+  $('recUp').style.display = 'none';
+  st.textContent = 'mic recording saved — ' + fmtT(recDur) + ' (' + mime + ') · uploading…';
+  try {
+    const up = await fetch(`${API}/recordings?ext=${recExt(mime)}`, { method: 'POST', headers: { 'Content-Type': mime }, body: recBlob });
+    const uj = await up.json();
+    if (uj.ok) {
+      $('recUp').href = API + uj.url;
+      $('recUp').style.display = 'inline-block';
+      st.textContent = 'mic recording saved + uploaded — ' + fmtT(recDur) + ' (' + mime + ')';
+    } else {
+      st.textContent = 'mic recording saved locally — upload failed (' + (uj.error || up.status) + ')';
+    }
+  } catch (e) {
+    st.textContent = 'mic recording saved locally — upload failed: ' + e.message;
+  }
+  recPeaks = null;
+  try {
+    const buf = await (await fetch(recUrl)).arrayBuffer();
+    const ab = await ctx.decodeAudioData(buf);
+    recPeaks = computePeaks(ab, WAV_BUCKETS);
+  } catch (e) { console.log('rec peaks failed:', e.message); }
+  drawRecStatic(0);
+}
+
+function drawRecStatic(progress) {
+  if (!recCanvas || !recCtx2) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = recCanvas.clientWidth, H = recCanvas.clientHeight;
+  if (W < 4) return;
+  if (recCanvas.width !== Math.round(W * dpr) || recCanvas.height !== Math.round(H * dpr)) { recCanvas.width = Math.round(W * dpr); recCanvas.height = Math.round(H * dpr); }
+  const c = recCtx2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const cs = getComputedStyle(document.body);
+  const accent = cs.getPropertyValue('--accent').trim() || '#e94560';
+  const dim = cs.getPropertyValue('--dim').trim() || '#b39cc9';
+  const mid = H / 2;
+  if (!recPeaks) {
+    c.strokeStyle = dim + '55'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, mid); c.lineTo(W, mid); c.stroke();
+    return;
+  }
+  const played = Math.max(0, Math.min(1, progress || 0));
+  const amp = H * 0.82, bw = W / WAV_BUCKETS;
+  for (let b = 0; b < WAV_BUCKETS; b++) {
+    const lo = Math.max(-1, Math.min(1, recPeaks.mn[b])), hi = Math.max(-1, Math.min(1, recPeaks.mx[b]));
+    const bh = Math.max(1.5, (hi - lo) * amp);
+    c.fillStyle = (b / WAV_BUCKETS <= played) ? accent : (dim + '88');
+    c.fillRect(b * bw + 0.5, mid - bh / 2, Math.max(0.6, bw - 1), bh);
+  }
+  c.fillStyle = '#fff'; c.fillRect(played * W - 1, 2, 2, H - 4);
+}
+
+$('recBtn').onclick = () => { recState ? stopRec() : startRec(); };
+$('recPlay').onclick = () => {
+  if (!recBlob) return;
+  if (!recAudio) {
+    recAudio = new Audio(recUrl);
+    recAudio.addEventListener('timeupdate', () => drawRecStatic(recAudio.duration ? recAudio.currentTime / recAudio.duration : 0));
+    recAudio.addEventListener('ended', () => { $('recPlay').textContent = '▶ PLAY'; drawRecStatic(1); });
+  }
+  if (recAudio.paused) { recAudio.play(); $('recPlay').textContent = '⏸ PAUSE'; }
+  else { recAudio.pause(); $('recPlay').textContent = '▶ PLAY'; }
+};
+if (recCanvas) {
+  recCanvas.addEventListener('pointerdown', ev => {
+    if (!recAudio || !isFinite(recAudio.duration)) return;
+    const r = recCanvas.getBoundingClientRect();
+    recAudio.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * recAudio.duration;
+  });
+}
+
+/* ── transport: prev / play-pause / next / stop / loop / volume ── */
+const volEl = $('vol'), volBtn = $('volBtn');
+let volLast = 80;
+function syncVol() {
+  if (!masterGain) return;
+  const muted = masterGain.gain.value <= 0.0001;
+  volEl.value = Math.max(0, Math.min(100, Math.round(masterGain.gain.value * 100)));
+  volBtn.textContent = muted ? '🔇' : '🔊';
+  volBtn.classList.toggle('on', muted);
+  $('mMaster').classList.toggle('on', !muted);
+}
+volEl.oninput = e => { if (!masterGain) return; masterGain.gain.value = e.target.value / 100; $('fMaster').value = e.target.value; syncVol(); };
+volBtn.onclick = () => {
+  if (!masterGain) return;
+  if (masterGain.gain.value > 0.0001) { volLast = +volEl.value; masterGain.gain.value = 0; }
+  else { masterGain.gain.value = (volLast || +$('fMaster').value) / 100; }
+  syncVol();
+};
+$('trPlay').onclick = () => { if (!audio.src) return; if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+$('trStop').onclick = () => { audio.pause(); audio.currentTime = 0; };
+$('trLoop').onclick = () => { audio.loop = !audio.loop; $('trLoop').classList.toggle('on', audio.loop); };
+const step = d => {
+  if (!pl.length) return;
+  if (pl.length === 1) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+  const ni = (pi + d + pl.length) % pl.length;
+  play(pl[ni], null, ni);
+};
+$('trPrev').onclick = () => step(-1);
+$('trNext').onclick = () => step(1);
+audio.addEventListener('play', () => { $('trPlay').textContent = '⏸'; });
+audio.addEventListener('pause', () => { $('trPlay').textContent = '⏯'; });
+audio.addEventListener('ended', () => { if (!audio.loop && pl.length > 1) step(1); });
+
+$('nrBtn').classList.add('on');
+/* ── noise reduction toggle: re-acquire mic live with new capture settings ── */
+$('nrBtn').onclick = async () => {
+  nrOn = !nrOn;
+  $('nrBtn').classList.toggle('on', nrOn);
+  st.textContent = 'noise reduction ' + (nrOn ? 'ON' : 'OFF') + (micStream ? ' — re-acquiring mic…' : '');
+  if (!micStream) return;
+  if (recState) stopRec();
+  micSrc.disconnect(); micStream.getTracks().forEach(t => t.stop());
+  micStream = null; micSrc = null;
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints() });
+    await initAudio();
+    micSrc = ctx.createMediaStreamSource(micStream);
+    micSrc.connect(atNode);
+    st.textContent = 'mic re-acquired — noise reduction ' + (nrOn ? 'ON' : 'OFF');
+  } catch (e) {
+    const b = $('micbtn');
+    b.textContent = '🎤 MIC OFF'; b.classList.remove('on');
+    st.className = 'status err'; st.textContent = 'mic re-acquire failed: ' + e.message;
+  }
+};
+
+buildDemos();
+</script>
+</body>
+</html>
