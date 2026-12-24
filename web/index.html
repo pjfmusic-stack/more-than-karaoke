@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d0c">
+  <title>More Than Karaoke</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="More Than Karaoke home">
+      <span class="brand-mark">M<span>+</span>K</span>
+      <span class="brand-name">MORE THAN<br><strong>KARAOKE</strong></span>
+    </a>
+    <div class="topbar-right">
+      <span class="session-label">PERFORMANCE SESSION</span>
+      <span class="engine-status" id="engineStatus"><i></i> CONNECTING</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="control-rail">
+      <section class="panel source-panel">
+        <div class="section-heading"><span>01</span><h2>MEDIA SOURCE</h2></div>
+        <p class="section-copy">Drop a track or paste almost any media link.</p>
+        <div class="drop-zone" id="dropZone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v4h14v-4"/></svg>
+          <strong>DROP MEDIA HERE</strong>
+          <span>YouTube · Vimeo · SoundCloud · Dropbox · direct links</span>
+        </div>
+        <form id="sourceForm" class="source-form">
+          <input id="sourceUrl" type="url" inputmode="url" autocomplete="off" placeholder="Paste a media URL" aria-label="Media URL" required>
+          <button class="icon-button load-button" type="submit" aria-label="Load media">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+        <div class="source-status" id="sourceStatus" role="status"></div>
+      </section>
+
+      <section class="panel voice-panel">
+        <div class="section-heading"><span>02</span><h2>YOUR VOICE</h2><span class="live-tag" id="micTag">OFF</span></div>
+        <p class="section-copy">Use this device's microphone with studio reverb.</p>
+        <div class="meter-wrap">
+          <div class="meter-label"><span>INPUT</span><span id="micLevelText">—</span></div>
+          <div class="meter"><div id="micMeter"></div></div>
+        </div>
+        <button class="primary-button" id="micButton" type="button">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+          <span>ENABLE MICROPHONE</span>
+        </button>
+        <div class="voice-controls" id="voiceControls" hidden>
+          <label class="control-label" for="reverbSelect">REVERB</label>
+          <select id="reverbSelect">
+            <option value="0">Dry</option>
+            <option value="0.18">Vocal room</option>
+            <option value="0.34" selected>Studio hall</option>
+            <option value="0.52">Big stage</option>
+          </select>
+          <div class="toggle-row">
+            <span>Monitor voice</span>
+            <button class="switch" id="monitorToggle" role="switch" aria-checked="false" aria-label="Monitor voice"><i></i></button>
+          </div>
+          <button class="record-button" id="recordButton" type="button"><i></i><span>RECORD PERFORMANCE</span></button>
+          <div class="record-time" id="recordTime">00:00</div>
+          <p class="dry-note">Dry vocal + performance mix are captured separately.</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="empty-stage" id="emptyStage">
+        <span class="eyebrow">THE TRACK IS ONLY THE BEGINNING</span>
+        <h1>DROP A TRACK.<br><em>MAKE IT YOURS.</em></h1>
+        <p>Play the music. Find the words.<br>Add your voice.</p>
+        <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="m9 18-5-2V6l5 2m0 10 6 2V8L9 6m0 12V6m6 2 5-2v10l-5 2M9 6l6 2"/></svg></div>
+      </div>
+
+      <div class="loaded-stage" id="loadedStage" hidden>
+        <div class="track-meta">
+          <span class="eyebrow" id="providerLabel">NOW LOADED</span>
+          <h1 id="trackTitle"></h1>
+          <p id="trackArtist"></p>
+        </div>
+        <div class="video-shell" id="videoShell">
+          <video id="mediaPlayer" playsinline preload="metadata"></video>
+          <div class="audio-artwork" id="audioArtwork">
+            <div class="record-disc"><i></i></div>
+            <span>MORE THAN KARAOKE</span>
+          </div>
+        </div>
+        <div class="transport">
+          <button class="play-button" id="playButton" aria-label="Play"><svg id="playIcon" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg></button>
+          <span class="time" id="currentTime">0:00</span>
+          <input class="seek" id="seekSlider" type="range" min="0" max="1000" value="0" aria-label="Seek">
+          <span class="time" id="duration">0:00</span>
+          <button class="loop-button" id="loopButton" aria-label="Loop" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></button>
+        </div>
+        <div class="version-row">
+          <div class="version-tabs" role="group" aria-label="Audio version">
+            <button class="active" data-version="original">ORIGINAL</button>
+            <button data-version="instrumental" disabled>INSTRUMENTAL</button>
+            <button data-version="vocal" disabled>VOCALS</button>
+          </div>
+          <button class="stems-button" id="stemsButton"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-6 0v6"/></svg><span>SEPARATE STEMS</span></button>
+        </div>
+        <div class="job-progress" id="jobProgress" hidden><div><i id="jobProgressBar"></i></div><span id="jobProgressText"></span></div>
+      </div>
+    </section>
+
+    <aside class="lyrics-panel panel">
+      <div class="section-heading"><span>03</span><h2>LYRICS</h2><span class="lyrics-provider" id="lyricsProvider"></span></div>
+      <div class="lyrics-empty" id="lyricsEmpty">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <p>Words appear here<br>when your track is ready.</p>
+      </div>
+      <div class="lyrics-scroll" id="lyricsScroll" hidden></div>
+      <button class="lyrics-request" id="lyricsRequest" hidden>FIND LYRICS + STEMS</button>
+    </aside>
+  </main>
+
+  <section class="review-dock" id="reviewDock" hidden>
+    <div><span class="eyebrow">LATEST TAKE</span><strong>Your performance is ready.</strong></div>
+    <audio id="reviewPlayer" controls></audio>
+    <a id="downloadMix" class="secondary-button" download="more-than-karaoke-performance.webm">DOWNLOAD MIX</a>
+    <a id="downloadDry" class="secondary-button" download="more-than-karaoke-dry-vocal.webm">DRY VOCAL</a>
+    <button id="closeReview" class="close-button" aria-label="Close review">×</button>
+  </section>
+
+  <div class="toast" id="toast" role="alert"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
